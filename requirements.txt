@@ -1,0 +1,8 @@
+# Loading the program
+platformio>=6.2
+# The USB cable
+pyserial>=3.5
+# Only for test_rules.py
+chess>=1.11
+# Only for test_mcp.py
+mcp>=2.4; python_version >= "3.11"

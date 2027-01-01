@@ -1,0 +1,4 @@
+# Line ends as in the repository on every system; a shell script with Windows line ends does not run
+* text=auto eol=lf
+*.bat text eol=crlf
+*.png binary
