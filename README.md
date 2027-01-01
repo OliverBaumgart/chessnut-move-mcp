@@ -25,7 +25,7 @@ python -m venv .venv
 ./flash.sh /dev/ttyUSB0
 ```
 
-On Windows, use Git Bash, write `.venv/Scripts/python.exe` instead of `.venv/bin/python`, and a port such as `COM3`. On Debian and Ubuntu, `python -m venv` first needs the package `python3-venv`. The first build downloads the compiler and takes a few minutes.
+On Windows, use Git Bash, write `.venv/Scripts/python.exe` instead of `.venv/bin/python`, and a port such as `COM3`. On Debian and Ubuntu, `python -m venv` first needs the package `python3-venv`. The first build downloads the compiler. That takes about ten minutes and 6 GB of disk space; later builds take half a minute.
 
 If loading stops with "Wrong boot mode detected", start it again, and hold the BOOT button on the ESP32 while it says "Connecting".
 
