@@ -12,7 +12,7 @@
 #include "game.h"
 #include "wifisetup.h"
 
-static const char *VERSION = "1.1.0";
+static const char *VERSION = "1.2.0";
 static const char *NEW_VERSION = "2026-07-28";
 static const char *OLD_VERSIONS[] = {"2025-11-25", "2025-06-18", "2025-03-26"};
 static const size_t MAX_BODY = 8192;
@@ -47,7 +47,7 @@ static const char TOOLS[] = R"JSON([
 {"name":"set_position","title":"Drive the pieces to a position","description":"For puzzles and for tidying up, while no game is running. Every piece the position needs must be on the board; the others drive off it.","inputSchema":{"type":"object","properties":{"fen":{"type":"string","description":"The position in FEN; the part with the pieces is enough."},"white_at_rank_8":{"type":"boolean","description":"True when White sits where the chessboard has its rank 8."}},"required":["fen"],"additionalProperties":false},"annotations":{"readOnlyHint":false,"destructiveHint":true}},
 {"name":"set_lights","title":"Light up squares","description":"Lights up squares in one colour, for example to show a hint. Replaces all lights set before; an empty list switches them off.","inputSchema":{"type":"object","properties":{"squares":{"type":"array","items":{"type":"string"},"description":"The game's names, not the printed ones, for example [\"e2\",\"e4\"]."},"color":{"type":"string","enum":["red","green","blue","yellow","orange"]}},"required":["squares"],"additionalProperties":false},"annotations":{"readOnlyHint":false,"destructiveHint":false}},
 {"name":"stop_pieces","title":"Stop the pieces","description":"Stops all driving pieces at once.","inputSchema":{"type":"object","properties":{},"additionalProperties":false},"annotations":{"readOnlyHint":false,"destructiveHint":false}},
-{"name":"sleep_pieces","title":"Put the pieces to sleep","description":"Switches all pieces off to save their batteries. Only while no game is being played. They wake up when they have to drive.","inputSchema":{"type":"object","properties":{},"additionalProperties":false},"annotations":{"readOnlyHint":false,"destructiveHint":false}}
+{"name":"sleep_pieces","title":"Put the pieces to sleep","description":"Switches all pieces off to save their batteries, before the chessboard is put away. Afterwards they neither drive nor show up, and only the powered charging pad wakes them: the human has to put every piece on it. Ask the human first, and say so. Not during a game.","inputSchema":{"type":"object","properties":{"human_agreed":{"type":"boolean","description":"True only when the human knows about the charging pad and has agreed."}},"required":["human_agreed"],"additionalProperties":false},"annotations":{"readOnlyHint":false,"destructiveHint":true}}
 ])JSON";
 
 // ---------- The state as text and as data ----------
@@ -174,7 +174,8 @@ static void describePieces(std::string &t, JsonObject d) {
     o["on_board"] = p.x || p.y;
     o["x"] = p.x;  // the chessboard's own measure, finer than squares
     o["y"] = p.y;
-    t += std::string(" ") + p.kind + (p.battery > 100 ? ":asleep" : ":" + std::to_string(p.battery) + "%");
+    t += std::string(" ") + p.kind + (p.battery > 100 ? ":asleep" : ":" + std::to_string(p.battery) + "%") +
+         (p.x || p.y ? "" : " (not on the board, or off)");
   }
   t += '\n';
 }
@@ -224,8 +225,9 @@ static bool callTool(const std::string &name, JsonObjectConst a, std::string &t,
     error = gameStop();
     done = "All pieces were told to stop.";
   } else if (name == "sleep_pieces") {
-    error = gameSleep();
-    done = "The pieces were told to sleep.";
+    if (a["human_agreed"] | false) error = gameSleep();
+    else error = "ask the human first: afterwards only the powered charging pad wakes the pieces";
+    done = "The pieces were told to sleep. They are off in about 10 seconds. Tell the human that they need the powered charging pad before the next game.";
   } else if (name == "set_lights") {
     static const char *NAMES[] = {"", "red", "green", "blue", "", "", "yellow", "orange"};
     std::string c = a["color"] | "green";

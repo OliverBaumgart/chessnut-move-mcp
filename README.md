@@ -68,7 +68,7 @@ The server explains the rest to the agent. If `chessboard.local` is slow or not 
 | `set_position` | Drives the pieces to any position, for puzzles and for tidying up |
 | `set_lights` | Lights up squares, for example for a hint |
 | `stop_pieces` | Stops all pieces at once |
-| `sleep_pieces` | Switches the pieces off when nobody plays |
+| `sleep_pieces` | Switches the pieces off before you put the chessboard away. **Only the powered charging pad wakes them again**, so the agent has to ask you first |
 
 It speaks the stateless MCP revision 2026-07-28 and the older ones from 2025.
 

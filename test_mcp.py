@@ -85,9 +85,10 @@ async def official(mode):
 for mode in ("auto", "legacy"):
     print(f"official Python package ok, {mode}: revision", asyncio.run(official(mode)))
 
-# The pieces must not fall asleep in the middle of a game
+# The pieces must not be switched off without the human, nor in the middle of a game
+assert not call(link, "sleep_pieces")[0] and not call(link, "sleep_pieces", human_agreed=False)[0]
 if data["phase"] == "playing":
-    assert not call(link, "sleep_pieces")[0]
+    assert not call(link, "sleep_pieces", human_agreed=True)[0]
     print("sleep refused during a game")
 
 # Several agents at once: waiting for a move must not block the others
