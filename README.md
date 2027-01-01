@@ -103,7 +103,7 @@ It speaks the stateless MCP revision 2026-07-28 and the older ones from 2025.
 
 **Tested:** whole games on the real chessboard, 120 simulated games with 23,666 moves, 16 million counted positions, Claude Code and the official Python package for MCP.
 
-**Not tested yet:** castling by the human, pause and resume, and switching the chessboard off during a game, each on the real chessboard. In the simulation they pass.
+**Not tested yet:** moves by hand in a game over Wi-Fi (the whole games with a human ran over the USB cable), castling by the human, pause and resume, and switching the chessboard off during a game, each on the real chessboard. In the simulation they pass.
 
 ## Licence
 
